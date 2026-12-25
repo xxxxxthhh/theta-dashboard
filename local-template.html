@@ -595,7 +595,7 @@
     </div>
 
     <script>
-        const DATA = __LOCAL_DATA__;
+        const DATA = escapeStrings(__LOCAL_DATA__);
 
         const lifecycleOrder = [
             'expire-worthless',
@@ -663,6 +663,23 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        // 数据里的文字按普通文字显示：渲染前统一转义，拼进 innerHTML 时不会被当成网页代码执行。
+        function escapeStrings(value) {
+            if (typeof value === 'string') return escapeHtml(value);
+            if (Array.isArray(value)) return value.map(escapeStrings);
+            if (value && typeof value === 'object') {
+                return Object.fromEntries(Object.entries(value).map(([key, item]) => [escapeHtml(key), escapeStrings(item)]));
+            }
+            return value;
+        }
+
+        // 图表文件没加载出来时提示一句，其余内容照常显示。
+        function chartReady(canvasId) {
+            if (typeof Chart !== 'undefined') return true;
+            document.getElementById(canvasId).insertAdjacentHTML('beforebegin', '<div>图表加载失败，请刷新重试；其余内容不受影响。</div>');
+            return false;
         }
 
         function toWeekNumber(week) {
@@ -885,7 +902,7 @@
                 return runningTotal;
             });
 
-            new Chart(document.getElementById('performance-chart').getContext('2d'), {
+            if (chartReady('performance-chart')) new Chart(document.getElementById('performance-chart').getContext('2d'), {
                 data: {
                     labels,
                     datasets: [
@@ -964,7 +981,7 @@
 
         function renderSymbolSection(symbols, totalRealized) {
             const topSymbols = symbols.slice(0, 8);
-            new Chart(document.getElementById('symbol-chart').getContext('2d'), {
+            if (chartReady('symbol-chart')) new Chart(document.getElementById('symbol-chart').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels: topSymbols.map((item) => item.ticker),
@@ -1106,7 +1123,7 @@
 
             const labels = lifecycleOrder.filter((key) => outcomeCounts[key]);
             const values = labels.map((key) => outcomeCounts[key]);
-            new Chart(document.getElementById('outcome-chart').getContext('2d'), {
+            if (chartReady('outcome-chart')) new Chart(document.getElementById('outcome-chart').getContext('2d'), {
                 type: 'doughnut',
                 data: {
                     labels: labels.map((key) => lifecycleText[key]),
@@ -1170,7 +1187,7 @@
                         <td class="nowrap">${formatMoney(position.costBasis, 2)}</td>
                         <td class="nowrap">${Number.isFinite(position.lastPrice) ? formatMoney(position.lastPrice, 2) : '—'}</td>
                         <td class="nowrap ${Number.isFinite(position.unrealizedDollar) && position.unrealizedDollar < 0 ? 'negative' : 'positive'}">${unrealized}</td>
-                        <td class="muted">${escapeHtml(position.note || '')}</td>
+                        <td class="muted">${position.note || ''}</td>
                     </tr>
                 `;
             }).join('') || '<tr><td colspan="6" class="muted">暂无持仓股票。</td></tr>';

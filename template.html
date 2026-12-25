@@ -264,7 +264,8 @@
                 const combined = new Uint8Array(ct.length + tag.length);
                 combined.set(ct); combined.set(tag, ct.length);
                 const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(ENC.iv) }, key, combined);
-                const data = JSON.parse(new TextDecoder().decode(decrypted));
+                const data = escapeStrings(JSON.parse(new TextDecoder().decode(decrypted)));
+                document.getElementById('pwd').value = '';
 
                 document.getElementById('lock').style.display = 'none';
                 document.getElementById('dashboard').style.display = 'block';
@@ -272,6 +273,32 @@
             } catch (e) {
                 errEl.textContent = '密码错误';
             }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 数据里的文字按普通文字显示：渲染前统一转义，拼进 innerHTML 时不会被当成网页代码执行。
+        function escapeStrings(value) {
+            if (typeof value === 'string') return escapeHtml(value);
+            if (Array.isArray(value)) return value.map(escapeStrings);
+            if (value && typeof value === 'object') {
+                return Object.fromEntries(Object.entries(value).map(([key, item]) => [escapeHtml(key), escapeStrings(item)]));
+            }
+            return value;
+        }
+
+        // 图表文件没加载出来时提示一句，其余内容照常显示。
+        function chartReady(canvasId) {
+            if (typeof Chart !== 'undefined') return true;
+            document.getElementById(canvasId).insertAdjacentHTML('beforebegin', '<div>图表加载失败，请刷新重试；其余内容不受影响。</div>');
+            return false;
         }
 
         function b64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
@@ -1077,7 +1104,7 @@
             const colors = weekly.map((w, i) => w.pending ? 'rgba(210,153,34,0.55)' : (values[i] >= TARGET ? 'rgba(63,185,80,0.75)' : 'rgba(57,210,192,0.65)'));
             const borders = weekly.map((w, i) => w.pending ? '#d29922' : (values[i] >= TARGET ? '#3fb950' : '#39d2c0'));
 
-            new Chart(document.getElementById('weekly-chart').getContext('2d'), {
+            if (chartReady('weekly-chart')) new Chart(document.getElementById('weekly-chart').getContext('2d'), {
                 type: 'bar',
                 data: {
                     labels,
