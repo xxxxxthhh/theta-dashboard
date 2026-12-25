@@ -45,7 +45,7 @@ function buildLocalAnalytics() {
     throw new Error('local-template.html is missing the __LOCAL_DATA__ placeholder');
   }
 
-  const output = template.replace('__LOCAL_DATA__', JSON.stringify(data));
+  const output = template.replace('__LOCAL_DATA__', () => JSON.stringify(data).replace(/</g, '\\u003c'));
   fs.writeFileSync(OUT_PATH, output);
 
   console.log('\n✅ Local analytics built successfully → local-analytics.html');

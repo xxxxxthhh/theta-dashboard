@@ -235,6 +235,21 @@ test('aligned synthetic data builds and decrypts; direct mismatched build retain
   }
 });
 
+test('local build embeds data verbatim even when text looks like markup or a replace pattern', t => {
+  const { dir } = fixture(t, '2026-09-30');
+  const source = '</script><script>x()</script> $& $$ $1';
+  const portfolio = path.join(dir, 'portfolio_data.json');
+  fs.writeFileSync(portfolio, JSON.stringify({ ...JSON.parse(fs.readFileSync(portfolio)), historyNote: source, weeklyData: [], closedTrades: [] }));
+  const out = path.join(dir, 'local.html');
+  const result = spawnSync(process.execPath, ['src/build-local.js'], {
+    cwd: ROOT, encoding: 'utf8', env: { ...isolatedEnv(dir), DASHBOARD_OUTPUT_PATH: out },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const embedded = fs.readFileSync(out, 'utf8').match(/const DATA = escapeStrings\((.*)\);/)[1];
+  assert.equal(embedded.includes('<'), false);
+  assert.equal(JSON.parse(embedded).historyNote, source);
+});
+
 test('unrelated configuration and historical-data build errors remain failures', t => {
   for (const failure of ['missing-password', 'invalid-history']) {
     const { dir } = fixture(t, '2026-09-30');
