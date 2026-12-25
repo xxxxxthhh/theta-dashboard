@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- 页面会输入密码、显示持仓：不加载外部脚本，也不允许向外发请求。 -->
+    <!-- 不加载外部脚本，拦截 fetch、外部图片和表单等请求；挡不住页面跳转、WebRTC 和内联注入。 -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <title>Theta Gang Local Analytics</title>
