@@ -16,6 +16,7 @@ jobs:
     # The shared calendar is in a private repository. Forks cannot use GH_PAT.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout dashboard
         uses: actions/checkout@v4
@@ -36,7 +37,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Test contracts, readiness and synthetic encrypted builds
         run: node --test ./tests/*.test.js
