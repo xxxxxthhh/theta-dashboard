@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/*.yml'
       - 'src/**'
-      - 'template.html'
+      - 'assets/**'
+      - '*template.html'
       - 'tests/**'
 
 permissions:

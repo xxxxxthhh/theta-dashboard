@@ -6,7 +6,7 @@ See `OPERATIONS.md` for data formats and workflows. Do not duplicate here.
 
 ## Build Rules
 
-- Pushing `src/*.js`, `template.html`, tests, or the build workflow to `main`
+- Pushing `src/*.js`, `assets/**`, `template.html`, tests, or the build workflow to `main`
   automatically runs tests and rebuilds the encrypted dashboard. No separate manual
   dispatch is required.
 

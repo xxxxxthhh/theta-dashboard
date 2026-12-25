@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 页面会输入密码、显示持仓：不加载外部脚本，也不允许向外发请求。 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
     <title>Theta Gang Local Analytics</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="assets/chart-4.4.0.umd.js"></script>
     <style>
         :root {
             --bg: #f4efe6;

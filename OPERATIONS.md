@@ -104,6 +104,7 @@ node src/build-local.js
 | `src/encrypt.js` | AES-256-GCM 加密模块 |
 | `template.html` | 页面模板 |
 | `local-template.html` | 本地分析页模板 |
+| `assets/` | 页面用的 Chart.js 4.4.0（npm 包里的 `dist/chart.umd.js`，去掉了 sourcemap 注释）；页面不从外部网站加载脚本 |
 | `index.html` | 构建产物，提交到 GitHub Pages |
 | `local-analytics.html` | 本地分析产物，仅供本机打开，默认忽略不提交 |
 | `build.sh` | 本地构建和可选推送脚本 |
