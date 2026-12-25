@@ -675,11 +675,21 @@
             return value;
         }
 
-        // 图表文件没加载出来时提示一句，其余内容照常显示。
-        function chartReady(canvasId) {
-            if (typeof Chart !== 'undefined') return true;
-            document.getElementById(canvasId).insertAdjacentHTML('beforebegin', '<div>图表加载失败，请刷新重试；其余内容不受影响。</div>');
-            return false;
+        // 图表和 textContent 不解析 HTML 实体，显示前还原一次；结果不要再拼进 innerHTML。
+        function plainText(value) {
+            const chars = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+            return String(value ?? '').replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => chars[name]);
+        }
+
+        // 图表文件没加载出来或画图出错时提示一句，其余内容照常显示。
+        function drawChart(canvasId, config) {
+            const canvas = document.getElementById(canvasId);
+            try {
+                new Chart(canvas.getContext('2d'), config);
+            } catch (error) {
+                console.error(error);
+                canvas.insertAdjacentHTML('beforebegin', '<div>图表加载失败，请刷新重试；其余内容不受影响。</div>');
+            }
         }
 
         function toWeekNumber(week) {
@@ -894,7 +904,7 @@
 
         function renderPerformanceSection(weeklyData, monthlyData, totalRealized) {
             const sortedWeekly = [...weeklyData].sort((a, b) => toWeekNumber(a.week) - toWeekNumber(b.week));
-            const labels = sortedWeekly.map((item) => item.week);
+            const labels = sortedWeekly.map((item) => plainText(item.week));
             const values = sortedWeekly.map((item) => item.pending ? (item.pendingPremium || 0) : (item.realized || 0));
             let runningTotal = 0;
             const cumulative = values.map((value) => {
@@ -902,7 +912,7 @@
                 return runningTotal;
             });
 
-            if (chartReady('performance-chart')) new Chart(document.getElementById('performance-chart').getContext('2d'), {
+            drawChart('performance-chart', {
                 data: {
                     labels,
                     datasets: [
@@ -975,16 +985,16 @@
             const bestMonth = [...monthlyData].sort((a, b) => b.realized - a.realized)[0];
             const bestWeeks = topWeeks(weeklyData);
             document.getElementById('time-insight').textContent = bestMonth
-                ? `${bestMonth.label} 是当前最强月份，贡献 ${formatPct(bestMonth.sharePct)} 的 realized premium。最高的两个到期周分别是 ${bestWeeks.map((item) => `${item.label} ${formatMoney(item.realized)}`).join('、')}。`
+                ? `${bestMonth.label} 是当前最强月份，贡献 ${formatPct(bestMonth.sharePct)} 的 realized premium。最高的两个到期周分别是 ${bestWeeks.map((item) => `${plainText(item.label)} ${formatMoney(item.realized)}`).join('、')}。`
                 : `总 realized premium 为 ${formatMoney(totalRealized)}。`;
         }
 
         function renderSymbolSection(symbols, totalRealized) {
             const topSymbols = symbols.slice(0, 8);
-            if (chartReady('symbol-chart')) new Chart(document.getElementById('symbol-chart').getContext('2d'), {
+            drawChart('symbol-chart', {
                 type: 'bar',
                 data: {
-                    labels: topSymbols.map((item) => item.ticker),
+                    labels: topSymbols.map((item) => plainText(item.ticker)),
                     datasets: [{
                         data: topSymbols.map((item) => item.realized),
                         backgroundColor: topSymbols.map((item) => item.realized >= 0 ? 'rgba(29, 78, 216, 0.75)' : 'rgba(180, 35, 24, 0.75)'),
@@ -1054,7 +1064,7 @@
 
             const topSymbol = symbols[0];
             document.getElementById('symbol-insight').textContent = topSymbol
-                ? `${topSymbol.ticker} 目前是最主要的 realized premium 引擎，累计 ${formatMoney(topSymbol.realized)}，贡献 ${formatPct(topSymbol.contributionPct)}。如果你要找“哪些判断在拉动收益”，先看头部标的，再看它们的 lifecycle mix。`
+                ? `${plainText(topSymbol.ticker)} 目前是最主要的 realized premium 引擎，累计 ${formatMoney(topSymbol.realized)}，贡献 ${formatPct(topSymbol.contributionPct)}。如果你要找“哪些判断在拉动收益”，先看头部标的，再看它们的 lifecycle mix。`
                 : '暂无标的聚合数据。';
 
             document.getElementById('symbol-table').innerHTML = symbols.map((symbol) => {
@@ -1123,7 +1133,7 @@
 
             const labels = lifecycleOrder.filter((key) => outcomeCounts[key]);
             const values = labels.map((key) => outcomeCounts[key]);
-            if (chartReady('outcome-chart')) new Chart(document.getElementById('outcome-chart').getContext('2d'), {
+            drawChart('outcome-chart', {
                 type: 'doughnut',
                 data: {
                     labels: labels.map((key) => lifecycleText[key]),

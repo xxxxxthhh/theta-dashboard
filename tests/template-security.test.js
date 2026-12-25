@@ -36,3 +36,21 @@ test('数据进入页面前，文字和键名都已转义，数字原样保留',
     }, name);
   }
 });
+
+test('解锁后清空密码框；图表只经 drawChart 创建，出错不影响其余内容', () => {
+  const online = fs.readFileSync(path.join(ROOT, 'template.html'), 'utf8');
+  assert.ok(online.includes("document.getElementById('pwd').value = '';"));
+  assert.ok(online.includes('renderDashboard(data);'));
+  for (const [name, charts] of [['template.html', 1], ['local-template.html', 3]]) {
+    const html = fs.readFileSync(path.join(ROOT, name), 'utf8');
+    assert.equal(html.match(/new Chart\(/g).length, 1, name);
+    assert.equal(html.match(/^\s+drawChart\('/gm).length, charts, name);
+    const source = html.match(/^        function drawChart\(canvasId, config\) \{[\s\S]*?^        \}/m)[0];
+    for (const Chart of [undefined, function () { throw new Error('boom'); }]) {
+      let shown = 0;
+      const canvas = { getContext: () => ({}), insertAdjacentHTML: () => { shown += 1; } };
+      vm.runInNewContext(`${source}; drawChart('x', {})`, { Chart, console: { error() {} }, document: { getElementById: () => canvas } });
+      assert.equal(shown, 1, name);
+    }
+  }
+});
