@@ -250,7 +250,7 @@
                 const enc = new TextEncoder();
                 const km = await crypto.subtle.importKey('raw', enc.encode(pwd), { name: 'PBKDF2' }, false, ['deriveKey']);
                 const key = await crypto.subtle.deriveKey(
-                    { name: 'PBKDF2', salt: b64(ENC.salt), iterations: 100000, hash: 'SHA-256' },
+                    { name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.iterations, hash: 'SHA-256' },
                     km,
                     { name: 'AES-GCM', length: 256 },
                     false,

@@ -216,12 +216,14 @@ test('aligned synthetic data builds and decrypts; direct mismatched build retain
     else {
       const html = fs.readFileSync(out, 'utf8');
       assert.equal(html.includes('__ENCRYPTED_DATA__'), false);
+      assert.match(html, /iterations: ENC\.iterations/);
       const encrypted = JSON.parse(html.match(/const ENC = (\{[^\n]+\});/)[1]);
+      assert.ok(encrypted.iterations >= 600000);
       // Exercise the browser's WebCrypto format, including GCM's appended tag.
       const subtle = crypto.webcrypto.subtle;
       const material = await subtle.importKey('raw', Buffer.from(password), 'PBKDF2', false, ['deriveKey']);
       const key = await subtle.deriveKey({
-        name: 'PBKDF2', salt: Buffer.from(encrypted.salt, 'base64'), iterations: 100000, hash: 'SHA-256',
+        name: 'PBKDF2', salt: Buffer.from(encrypted.salt, 'base64'), iterations: encrypted.iterations, hash: 'SHA-256',
       }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       const plaintext = await subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(encrypted.iv, 'base64') }, key,
         Buffer.concat([Buffer.from(encrypted.data, 'base64'), Buffer.from(encrypted.tag, 'base64')]));

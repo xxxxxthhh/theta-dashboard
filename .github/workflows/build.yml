@@ -17,6 +17,10 @@ on:
       - 'template.html'
       - 'tests/**'
 
+# 检出和推送都用 GH_PAT；默认的 GITHUB_TOKEN 不需要写权限。
+permissions:
+  contents: read
+
 concurrency:
   group: dashboard-build
   cancel-in-progress: false
@@ -24,6 +28,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout dashboard
         uses: actions/checkout@v4
@@ -41,7 +46,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Test dashboard data contract
         run: node --test ./tests/*.test.js
