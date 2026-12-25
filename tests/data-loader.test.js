@@ -119,8 +119,9 @@ test('snapshot validation fails closed on authority drift or content tampering',
   );
 });
 
-test('market enrichment rejects mixed broker and market sessions', () => {
+test('market enrichment rejects mixed broker and market sessions', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'theta-dashboard-market-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const marketPath = path.join(dir, 'market_data.json');
   fs.writeFileSync(marketPath, JSON.stringify({
     latestDate: '2026-08-19',
@@ -133,8 +134,9 @@ test('market enrichment rejects mixed broker and market sessions', () => {
   );
 });
 
-test('market enrichment derives missing tickers from current broker positions', () => {
+test('market enrichment derives missing tickers from current broker positions', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'theta-dashboard-market-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const marketPath = path.join(dir, 'market_data.json');
   fs.writeFileSync(marketPath, JSON.stringify({
     latestDate: '2026-08-18',
